@@ -47,9 +47,6 @@ func _bind_key(action: String, key: Key) -> void:
 func set_mobile_key(label: String, pressed: bool) -> void:
 	mobile_keys[label] = pressed
 
-func clear_mobile_keys() -> void:
-	mobile_keys.clear()
-
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
