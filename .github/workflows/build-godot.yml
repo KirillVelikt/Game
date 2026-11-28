@@ -1,4 +1,4 @@
-name: Build 3D game
+name: Build 3D game (Android)
 
 on:
   push:
@@ -14,47 +14,46 @@ permissions:
 jobs:
   export:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up Java for Android export
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest"
+
+      - name: Set up Godot and cached export templates
+        uses: chickensoft-games/setup-godot@v2
         with:
-          packages: "platform-tools platforms;android-34 build-tools;34.0.0"
-      - name: Install Godot Android build template
-        timeout-minutes: 12
-        shell: bash
+          version: 4.3.0
+          use-dotnet: false
+          include-templates: true
+
+      - name: Import Godot project
+        run: godot --headless --path godot --editor --quit
+
+      - name: Install Android build template
+        timeout-minutes: 4
+        run: timeout 210s godot --headless --path godot --install-android-build-template
+
+      - name: Export Android APK
+        timeout-minutes: 15
         run: |
-          set -euo pipefail
-          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable" /tmp/godot-bin
-          echo "Downloading Godot 4.3 engine..."
-          curl --fail --location --show-error --progress-bar --retry 3 --retry-all-errors --connect-timeout 20 --max-time 480 https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -o /tmp/godot.zip
-          unzip -q /tmp/godot.zip -d /tmp/godot-bin
-          echo "Downloading Godot 4.3 export templates..."
-          curl --fail --location --show-error --progress-bar --retry 3 --retry-all-errors --connect-timeout 20 --max-time 480 https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -o /tmp/godot-templates.tpz
-          unzip -q -j /tmp/godot-templates.tpz -d "$HOME/.local/share/godot/export_templates/4.3.stable"
-          chmod +x /tmp/godot-bin/Godot_v4.3-stable_linux.x86_64
-          echo "Installing Android build template..."
-          /tmp/godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path godot --install-android-build-template
-      - name: Export Godot builds
-        id: export
-        uses: firebelley/godot-export@v8.0.0
-        with:
-          godot_executable_download_url: https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
-          godot_export_templates_download_url: https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
-          relative_project_path: godot
-          use_preset_export_path: true
-          presets_to_export: "Web,Android"
-          archive_output: true
-      - name: Upload builds
+          mkdir -p godot/build
+          godot --headless --path godot --export-debug "Android" godot/build/Trauma3D.apk
+
+      - name: Upload 3D Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: trauma3d-builds
-          path: godot/build/
+          name: Trauma3D-Android
+          path: godot/build/Trauma3D.apk
           if-no-files-found: error
