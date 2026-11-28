@@ -7,11 +7,10 @@ var prompt_label: Label
 var result_panel: PanelContainer
 var case_index := 0
 var completed := false
-var interact_target := ""
 var cases := [
-	{"title":"Приёмное отделение","desc":"Пациент сообщает о боли после падения. Осмотрите учебный рентген и выберите следующий шаг.","choices":["Осмотреть учебный снимок","Сразу завершить осмотр"],"answer":0,"feedback":"Верно: сначала внимательно изучите снимок и описание. Это игровой учебный сценарий, не медицинская инструкция."},
-	{"title":"Рентген-кабинет","desc":"На экране — схематичный снимок вымышленного случая. Найдите отмеченную область и подтвердите осмотр.","choices":["Подойти к экрану и нажать «Осмотреть»","Игнорировать снимок"],"answer":0,"feedback":"Осмотр отмечен. В реальной практике решения принимают квалифицированные специалисты по полным данным."},
-	{"title":"Учебный разбор","desc":"Сопоставьте игровые наблюдения с карточкой случая и завершите разбор.","choices":["Завершить учебный разбор","Начать новый случай"],"answer":0,"feedback":"Сценарий пройден. Вы получили игровую отметку за завершение."}
+	{"title":"Приёмное отделение","desc":"Пациент сообщает о боли после падения. Осмотрите учебный рентген и выберите следующий шаг.","choices":["Осмотреть учебный снимок","Сразу завершить осмотр"],"feedback":"Верно: сначала внимательно изучите снимок и описание. Это игровой учебный сценарий, не медицинская инструкция."},
+	{"title":"Рентген-кабинет","desc":"На экране — схематичный снимок вымышленного случая. Найдите отмеченную область и подтвердите осмотр.","choices":["Подойти к экрану и нажать «Осмотреть»","Игнорировать снимок"],"feedback":"Осмотр отмечен. В реальной практике решения принимают квалифицированные специалисты по полным данным."},
+	{"title":"Учебный разбор","desc":"Сопоставьте игровые наблюдения с карточкой случая и завершите разбор.","choices":["Завершить учебный разбор","Начать новый случай"],"feedback":"Сценарий пройден. Вы получили игровую отметку за завершение."}
 ]
 
 func _ready() -> void:
@@ -54,7 +53,7 @@ func _build_world() -> void:
 	add_child(player)
 
 func _box(n: String, p: Vector3, s: Vector3, color: Color, collision := true) -> void:
-	var body := StaticBody3D.new() if collision else Node3D.new()
+	var body: Node3D = StaticBody3D.new() if collision else Node3D.new()
 	body.name = n
 	body.position = p
 	add_child(body)
@@ -106,13 +105,14 @@ func _build_ui() -> void:
 	bottom.offset_top = -76
 	bottom.offset_left = 18
 	bottom.offset_right = -18
-	bottom.add_theme_constant_override("separation", 10)
+	bottom.add_theme_constant_override("separation", 8)
 	layer.add_child(bottom)
 	for label in ["◀","▲","▼","▶"]:
 		var b := Button.new()
 		b.text = label
 		b.custom_minimum_size = Vector2(58, 54)
-		b.pressed.connect(_mobile_move.bind(label))
+		b.button_down.connect(_mobile_move.bind(label))
+		b.button_up.connect(_mobile_stop)
 		bottom.add_child(b)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -129,7 +129,6 @@ func _build_ui() -> void:
 	layer.add_child(result_panel)
 
 func _mobile_move(key: String) -> void:
-	if not is_instance_valid(player): return
 	var dir := Vector2.ZERO
 	match key:
 		"◀": dir.x = -1
@@ -138,13 +137,17 @@ func _mobile_move(key: String) -> void:
 		"▼": dir.y = 1
 	player.mobile_move = dir
 
+func _mobile_stop() -> void:
+	player.mobile_move = Vector2.ZERO
+
 func _show_case() -> void:
 	completed = false
 	var c: Dictionary = cases[case_index]
 	status_label.text = "СЦЕНАРИЙ %d/%d  •  %s" % [case_index + 1, cases.size(), c.title]
 	prompt_label.text = c.desc + "  |  E / кнопка: действие"
-	if result_panel.get_child_count() > 0:
-		result_panel.get_child(0).queue_free()
+	for child in result_panel.get_children():
+		result_panel.remove_child(child)
+		child.queue_free()
 	result_panel.visible = true
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
@@ -168,7 +171,7 @@ func _show_case() -> void:
 	close.pressed.connect(func(): result_panel.visible = false)
 	v.add_child(close)
 
-func _choose(choice: int) -> void:
+func _choose(_choice: int) -> void:
 	if completed: return
 	completed = true
 	var c: Dictionary = cases[case_index]
