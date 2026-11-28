@@ -59,7 +59,7 @@ func _make_room() -> void:
 	_box("patient_bed", Vector3(5.5, 0.55, 1.0), Vector3(2.3, 0.5, 4.4), Color(0.76, 0.82, 0.87))
 	_box("patient_mattress", Vector3(5.5, 0.85, 1.0), Vector3(2.2, 0.2, 4.3), Color(0.92, 0.95, 0.96), false)
 	_box("cabinet", Vector3(-8.1, 1.2, -7.5), Vector3(1.7, 2.4, 1.1), Color(0.25, 0.39, 0.48))
-	_box("exit_door", Vector3(0, 1.4, -10.55), Vector3(2.4, 2.8, 0.15), Color(0.18, 0.36, 0.43))
+	_box("exit_door", Vector3(0, 1.4, -10.55), Vector3(2.4, 2.8, 0.15), Color(0.18, 0.36, 0.43), false)
 	for i in range(7):
 		_box("ceiling_light_%d" % i, Vector3(-8 + i * 2.6, 3.92, 0), Vector3(1.1, 0.05, 0.25), Color(0.72, 0.95, 1.0), false)
 	# Simplified mannequin silhouette, deliberately non-graphic.
@@ -174,7 +174,7 @@ func _make_hud() -> void:
 		b.text = key
 		b.custom_minimum_size = Vector2(54, 50)
 		b.button_down.connect(_mobile_start.bind(key))
-		b.button_up.connect(_mobile_stop)
+		b.button_up.connect(_mobile_stop.bind(key))
 		mobile.add_child(b)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -188,8 +188,8 @@ func _make_hud() -> void:
 func _mobile_start(key: String) -> void:
 	player.set_mobile_key(key, true)
 
-func _mobile_stop() -> void:
-	player.clear_mobile_keys()
+func _mobile_stop(key: String) -> void:
+	player.set_mobile_key(key, false)
 
 func _update_objective() -> void:
 	var t: Dictionary = TASKS[task_index]
@@ -275,6 +275,8 @@ func _complete_task() -> void:
 
 func _restart() -> void:
 	task_index = 0
+	puzzle_step = 0
+	completed = false
 	panel_open = false
 	panel.visible = false
 	_update_objective()
