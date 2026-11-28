@@ -1,0 +1,45 @@
+name: Build 3D game
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "godot/**"
+      - ".github/workflows/build-godot.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Export web build
+        uses: firebelley/godot-export@v6
+        with:
+          godot-version: 4.3.2
+          export-templates: true
+          project-path: godot
+          presets: "Web"
+      - name: Upload web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: trauma3d-web
+          path: godot/build/Web/
+          if-no-files-found: error
+      - name: Export Android APK
+        uses: firebelley/godot-export@v6
+        with:
+          godot-version: 4.3.2
+          export-templates: true
+          project-path: godot
+          presets: "Android"
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: trauma3d-android-apk
+          path: godot/build/Trauma3D.apk
+          if-no-files-found: error
