@@ -26,6 +26,17 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           packages: "platform-tools platforms;android-34 build-tools;34.0.0"
+      - name: Install Godot Android build template
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+          wget -q https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot-bin
+          wget -q https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -O /tmp/godot-templates.tpz
+          unzip -q -j /tmp/godot-templates.tpz -d "$HOME/.local/share/godot/export_templates/4.3.stable"
+          chmod +x /tmp/godot-bin/Godot_v4.3-stable_linux.x86_64
+          /tmp/godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path godot --install-android-build-template
       - name: Export Godot builds
         id: export
         uses: firebelley/godot-export@v8.0.0
