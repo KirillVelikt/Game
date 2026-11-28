@@ -176,6 +176,12 @@ func _make_hud() -> void:
 		b.button_down.connect(_mobile_start.bind(key))
 		b.button_up.connect(_mobile_stop.bind(key))
 		mobile.add_child(b)
+	var sprint := Button.new()
+	sprint.text = "БЕГ"
+	sprint.custom_minimum_size = Vector2(68, 50)
+	sprint.button_down.connect(_mobile_start.bind("БЕГ"))
+	sprint.button_up.connect(_mobile_stop.bind("БЕГ"))
+	mobile.add_child(sprint)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mobile.add_child(spacer)
