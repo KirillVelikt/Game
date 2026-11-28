@@ -35,6 +35,7 @@ func _setup_inputs() -> void:
 	_bind_key("move_left", KEY_A)
 	_bind_key("move_left", KEY_LEFT)
 	_bind_key("move_right", KEY_D)
+	_bind_key("sprint", KEY_SHIFT)
 	_bind_key("move_right", KEY_RIGHT)
 
 func _bind_key(action: String, key: Key) -> void:
@@ -77,8 +78,9 @@ func _physics_process(delta: float) -> void:
 	if mobile_keys.get("▼", false): z += 1.0
 	var input_dir := Vector2(x, z).limit_length(1.0)
 	var direction := (global_transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-	velocity.x = direction.x * WALK_SPEED
-	velocity.z = direction.z * WALK_SPEED
+	var move_speed := WALK_SPEED * (1.55 if Input.is_action_pressed("sprint") or mobile_keys.get("БЕГ", false) else 1.0)
+	velocity.x = direction.x * move_speed
+	velocity.z = direction.z * move_speed
 	if not is_on_floor():
 		velocity.y -= 20.0 * delta
 	else:
