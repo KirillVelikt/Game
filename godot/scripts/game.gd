@@ -272,6 +272,9 @@ func _add_finish_button() -> void:
 	var b := Button.new()
 	b.text = "Завершить смену"
 	b.pressed.connect(func():
+		completed = true
+		objective_label.text = "СМЕНА ЗАВЕРШЕНА\nТы прошёл учебный маршрут. Можно начать заново или исследовать клинику."
+		hint_label.text = "Смена завершена. Нажми «Начать заново» или исследуй клинику."
 		panel_body.text = "Смена завершена! Ты прошёл 3D-учебный маршрут. Можно начать заново или исследовать клинику."
 		for child in panel_actions.get_children():
 			child.queue_free()
