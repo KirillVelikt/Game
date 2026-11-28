@@ -191,6 +191,17 @@ func _mobile_start(key: String) -> void:
 func _mobile_stop(key: String) -> void:
 	player.set_mobile_key(key, false)
 
+func _process(_delta: float) -> void:
+	if panel_open or completed:
+		return
+	var current: Dictionary = TASKS[task_index]
+	var target: Node3D = interactables[current.target]
+	var distance := player.global_position.distance_to(target.global_position)
+	if distance <= 2.8:
+		hint_label.text = "Рядом: %s  ·  нажми E / ДЕЙСТВИЕ" % str(target.get_meta("display_name"))
+	else:
+		hint_label.text = "До цели: %.1f м  ·  WASD/джойстик — ходьба · мышь/свайп — обзор" % distance
+
 func _update_objective() -> void:
 	var t: Dictionary = TASKS[task_index]
 	objective_label.text = "ЗАДАЧА %d/%d — %s\n%s" % [task_index + 1, TASKS.size(), t.name, t.objective]
@@ -270,8 +281,12 @@ func _complete_task() -> void:
 	panel.visible = false
 	if task_index < TASKS.size() - 1:
 		task_index += 1
-	_update_objective()
-	hint_label.text = "Этап выполнен. Следуй к следующей цели."
+		_update_objective()
+		hint_label.text = "Этап выполнен. Следуй к следующей цели."
+	else:
+		completed = true
+		objective_label.text = "СМЕНА ЗАВЕРШЕНА\nТы прошёл учебный маршрут. Нажми «Начать заново» в панели или исследуй клинику."
+		hint_label.text = "Учебная смена завершена."
 
 func _restart() -> void:
 	task_index = 0
